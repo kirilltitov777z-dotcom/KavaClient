@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "kavaclient",
+  "version": "${version}",
+  "name": "KavaClient",
+  "description": "KavaClient - Fabric 1.21.4 cheat client: KillAura with SpookyTime bypass, TriggerBot, AimBot, Optimizer, dropdown GUI.",
+  "authors": [
+    "KavaClient"
+  ],
+  "contact": {
+    "sources": "https://github.com/RivalCoderMog/KavaClient"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "kava.client.KavaClient"
+    ]
+  },
+  "mixins": [
+    "kavaclient.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
