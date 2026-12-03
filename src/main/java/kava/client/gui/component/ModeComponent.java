@@ -21,7 +21,7 @@ public class ModeComponent extends SettingComponent {
         ctx.drawTextWithShadow(mc.textRenderer, mode.getName(), x + 4, top + 2, DropDownGui.TEXT_DIM);
 
         String value = mode.getValue();
-        int valueWidth = mc.textRenderer.width(value);
+        int valueWidth = mc.textRenderer.getWidth(value);
         ctx.drawTextWithShadow(mc.textRenderer, value, x + width - valueWidth - 4, top + 2, DropDownGui.ACCENT_SOFT);
     }
 

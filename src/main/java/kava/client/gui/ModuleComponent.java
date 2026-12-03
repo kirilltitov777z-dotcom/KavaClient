@@ -62,7 +62,7 @@ public class ModuleComponent {
 
         if (module.getKey() > 0) {
             String keyName = keyName(module.getKey());
-            int keyWidth = mc.textRenderer.width(keyName);
+            int keyWidth = mc.textRenderer.getWidth(keyName);
             ctx.drawTextWithShadow(mc.textRenderer, keyName,
                     x + Panel.WIDTH - keyWidth - 5, top + 3, DropDownGui.TEXT_DIM);
         }
@@ -140,7 +140,7 @@ public class ModuleComponent {
 
     private String keyName(int key) {
         try {
-            return InputUtil.Type.KEYSYM.create(key).getLocalizedText().getString();
+            return InputUtil.fromKeyCode(key, 0).getLocalizedText().getString();
         } catch (Throwable t) {
             return String.valueOf(key);
         }

@@ -31,8 +31,8 @@ public class Optimizer extends Module {
         if (mc.options == null) {
             return;
         }
-        savedFps = mc.options.getFramerateLimit().getValue();
-        savedRender = mc.options.getRenderDistance().getValue();
+        savedFps = mc.options.getMaxFps().getValue();
+        savedRender = mc.options.getViewDistance().getValue();
         savedEntity = mc.options.getEntityDistanceScaling().getValue();
         cooldown = 40;
         apply();
@@ -44,10 +44,10 @@ public class Optimizer extends Module {
             return;
         }
         if (savedFps != null) {
-            mc.options.getFramerateLimit().setValue(savedFps);
+            mc.options.getMaxFps().setValue(savedFps);
         }
         if (savedRender != null) {
-            mc.options.getRenderDistance().setValue(savedRender);
+            mc.options.getViewDistance().setValue(savedRender);
         }
         if (savedEntity != null) {
             mc.options.getEntityDistanceScaling().setValue(savedEntity);
@@ -75,19 +75,19 @@ public class Optimizer extends Module {
         cooldown = 40;
 
         int fps = mc.getCurrentFps();
-        int current = mc.options.getRenderDistance().getValue();
+        int current = mc.options.getViewDistance().getValue();
         int wanted = renderDistance.getValue().intValue();
         int target = targetFps.getValue().intValue();
 
         if (fps < target - 10 && current > 2) {
-            mc.options.getRenderDistance().setValue(current - 1);
+            mc.options.getViewDistance().setValue(current - 1);
         } else if (fps > target + 25 && current < wanted) {
-            mc.options.getRenderDistance().setValue(current + 1);
+            mc.options.getViewDistance().setValue(current + 1);
         }
     }
 
     private void apply() {
-        mc.options.getFramerateLimit().setValue(fpsLimit.getValue().intValue());
+        mc.options.getMaxFps().setValue(fpsLimit.getValue().intValue());
         mc.options.getEntityDistanceScaling().setValue(entityDistance.getValue().doubleValue());
     }
 }

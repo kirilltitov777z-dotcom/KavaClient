@@ -88,7 +88,7 @@ public class Panel {
 
         String marker = expanded ? "v" : ">";
         ctx.drawTextWithShadow(mc.textRenderer, marker,
-                x + WIDTH - mc.textRenderer.width(marker) - 5, y + 4, DropDownGui.TEXT_DIM);
+                x + WIDTH - mc.textRenderer.getWidth(marker) - 5, y + 4, DropDownGui.TEXT_DIM);
 
         if (!expanded) {
             return;

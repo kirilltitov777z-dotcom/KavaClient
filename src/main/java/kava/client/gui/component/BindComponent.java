@@ -39,7 +39,7 @@ public class BindComponent extends SettingComponent {
             color = DropDownGui.TEXT_DIM;
         }
 
-        int valueWidth = mc.textRenderer.width(value);
+        int valueWidth = mc.textRenderer.getWidth(value);
         ctx.drawTextWithShadow(mc.textRenderer, value, x + width - valueWidth - 4, top + 2, color);
     }
 
@@ -68,7 +68,7 @@ public class BindComponent extends SettingComponent {
 
     private String keyName(int key) {
         try {
-            return InputUtil.Type.KEYSYM.create(key).getLocalizedText().getString();
+            return InputUtil.fromKeyCode(key, 0).getLocalizedText().getString();
         } catch (Throwable t) {
             return String.valueOf(key);
         }

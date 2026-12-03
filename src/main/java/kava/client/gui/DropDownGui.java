@@ -57,7 +57,7 @@ public class DropDownGui extends Screen {
         ctx.drawTextWithShadow(textRenderer, hint, 8, height - 12, TEXT_DIM);
 
         String title = KavaClient.NAME + " " + KavaClient.VERSION;
-        ctx.drawTextWithShadow(textRenderer, title, width - textRenderer.width(title) - 8, height - 12, ACCENT_SOFT);
+        ctx.drawTextWithShadow(textRenderer, title, width - textRenderer.getWidth(title) - 8, height - 12, ACCENT_SOFT);
     }
 
     @Override

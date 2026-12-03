@@ -38,7 +38,7 @@ public class MultiBoxComponent extends SettingComponent {
             }
         }
         String counter = on + "/" + keys.size();
-        int counterWidth = mc.textRenderer.width(counter);
+        int counterWidth = mc.textRenderer.getWidth(counter);
         ctx.drawTextWithShadow(mc.textRenderer, counter, x + width - counterWidth - 4, top + 2, DropDownGui.ACCENT_SOFT);
 
         if (!expanded) {

@@ -41,8 +41,8 @@ public class HudRenderer implements net.fabricmc.fabric.api.client.rendering.v1.
         // ===== Лого-ватермарка =====
         String logo = KavaClient.NAME;
         String version = " " + KavaClient.VERSION;
-        int logoW = fr.width(logo);
-        int verW = fr.width(version);
+        int logoW = fr.getWidth(logo);
+        int verW = fr.getWidth(version);
 
         ctx.fill(6, 6, 10 + logoW + verW + 8, 20, BG);
         ctx.fill(6, 6, 9, 20, ACCENT);
@@ -54,7 +54,7 @@ public class HudRenderer implements net.fabricmc.fabric.api.client.rendering.v1.
 
         // FPS справа вверху
         String fps = mc.getCurrentFps() + " fps";
-        int fpsW = fr.width(fps);
+        int fpsW = fr.getWidth(fps);
         ctx.fill(screenW - fpsW - 14, 6, screenW - 6, 18, BG);
         ctx.drawTextWithShadow(fr, fps, screenW - fpsW - 10, 9, TEXT);
 
@@ -65,13 +65,13 @@ public class HudRenderer implements net.fabricmc.fabric.api.client.rendering.v1.
                 enabled.add(module);
             }
         }
-        enabled.sort(Comparator.comparingInt((Module m) -> fr.width(m.getName())).reversed());
+        enabled.sort(Comparator.comparingInt((Module m) -> fr.getWidth(m.getName())).reversed());
 
         int y = 24;
         int i = 0;
         for (Module module : enabled) {
             String name = module.getName();
-            int w = fr.width(name);
+            int w = fr.getWidth(name);
             int color = accentFor(i++);
             int x = screenW - w - 14;
 
@@ -85,7 +85,7 @@ public class HudRenderer implements net.fabricmc.fabric.api.client.rendering.v1.
         LivingEntity target = KillAura.getTarget();
         if (target != null && target.isAlive()) {
             String info = String.format("%s  %.1f hp", target.getName().getString(), target.getHealth());
-            int w = fr.width(info);
+            int w = fr.getWidth(info);
             int x = (screenW - w) / 2;
             int barY = screenH - 26;
 

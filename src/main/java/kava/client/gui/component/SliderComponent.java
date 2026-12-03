@@ -24,7 +24,7 @@ public class SliderComponent extends SettingComponent {
         ctx.drawTextWithShadow(mc.textRenderer, slider.getName(), x + 4, top + 1, DropDownGui.TEXT_DIM);
 
         String value = format(slider.getValue());
-        int valueWidth = mc.textRenderer.width(value);
+        int valueWidth = mc.textRenderer.getWidth(value);
         ctx.drawTextWithShadow(mc.textRenderer, value, x + width - valueWidth - 4, top + 1, DropDownGui.ACCENT_SOFT);
 
         int barY = top + HEIGHT - 3;
