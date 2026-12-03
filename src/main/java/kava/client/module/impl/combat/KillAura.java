@@ -11,7 +11,7 @@ import kava.client.util.CombatUtil;
 import kava.client.util.FriendManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.mob.MonsterEntity;
+import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Hand;
@@ -225,7 +225,7 @@ public class KillAura extends Module {
             return targetFilters.get("Игроки");
         }
 
-        if (living instanceof MonsterEntity) {
+        if (living instanceof Monster) {
             return targetFilters.get("Мобы");
         }
 

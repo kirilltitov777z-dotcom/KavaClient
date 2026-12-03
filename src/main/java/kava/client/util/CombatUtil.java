@@ -7,7 +7,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.RaycastContext;
+import net.minecraft.world.RaycastContext;
 
 public final class CombatUtil {
     private static final MinecraftClient mc = MinecraftClient.getInstance();
