@@ -17,6 +17,10 @@ import net.minecraft.util.hit.HitResult;
  */
 public class AutoTool extends Module {
 
+    public AutoTool() {
+        super("AutoTool", "Инструмент под блок", Category.MISC);
+    }
+
     private int cooldown;
 
     @Override

@@ -33,7 +33,7 @@ public class FastBreak extends Module {
             return;
         }
 
-        int extra = (int) speed.getValue() - 1;
+        int extra = speed.getValue().intValue() - 1;
         for (int i = 0; i < extra; i++) {
             mc.interactionManager.updateBlockBreakingProgress(hit.getBlockPos(), hit.getSide());
         }

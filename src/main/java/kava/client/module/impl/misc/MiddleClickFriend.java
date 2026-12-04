@@ -16,6 +16,10 @@ import org.lwjgl.glfw.GLFW;
  */
 public class MiddleClickFriend extends Module {
 
+    public MiddleClickFriend() {
+        super("MiddleClickFriend", "Средняя кнопка — друг", Category.MISC);
+    }
+
     private int cooldown;
 
     @Override

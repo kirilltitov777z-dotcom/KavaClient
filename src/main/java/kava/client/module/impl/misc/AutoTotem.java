@@ -11,6 +11,10 @@ import net.minecraft.item.Items;
  */
 public class AutoTotem extends Module {
 
+    public AutoTotem() {
+        super("AutoTotem", "Тотем в оффхэнде", Category.MISC);
+    }
+
     private int cooldown;
 
     @Override

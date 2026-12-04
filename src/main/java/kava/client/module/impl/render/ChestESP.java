@@ -30,7 +30,7 @@ public class ChestESP extends Module {
         }
 
         BlockPos origin = mc.player.getBlockPos();
-        int radius = (int) range.getValue();
+        int radius = range.getValue().intValue();
 
         for (BlockPos pos : BlockPos.iterate(
                 origin.getX() - radius, origin.getY() - radius, origin.getZ() - radius,

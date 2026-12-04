@@ -92,7 +92,7 @@ public class ChestAura extends Module {
         if (mc.interactionManager != null && mc.getNetworkHandler() != null) {
             mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, hit);
             mc.player.swingHand(Hand.MAIN_HAND);
-            cooldown = (int) delay.getValue();
+            cooldown = delay.getValue().intValue();
         }
     }
 

@@ -30,7 +30,7 @@ public class Radar extends Module {
         }
 
         TextRenderer fr = mc.textRenderer;
-        int w = (int) size.getValue();
+        int w = size.getValue().intValue();
         int x = 8;
         int y = 26;
         int cx = x + w / 2;
@@ -73,7 +73,7 @@ public class Radar extends Module {
         }
 
         // подпись
-        String label = "Radar " + (int) range.getValue() + "m";
+        String label = "Radar " + range.getValue().intValue() + "m";
         ctx.drawText(fr, label, x, y + w + 2, 0xFF9AA4B2, false);
     }
 }

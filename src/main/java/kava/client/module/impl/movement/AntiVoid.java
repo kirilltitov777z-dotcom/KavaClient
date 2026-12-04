@@ -37,7 +37,7 @@ public class AntiVoid extends Module {
         if (mc.player.fallDistance < fallDistance.getValue()) {
             return;
         }
-        if (hasGroundBelow(mc.player.getBlockPos(), (int) searchDepth.getValue())) {
+        if (hasGroundBelow(mc.player.getBlockPos(), searchDepth.getValue().intValue())) {
             return;
         }
 

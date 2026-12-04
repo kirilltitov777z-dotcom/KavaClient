@@ -44,8 +44,7 @@ public class Fly extends Module {
         var input = mc.player.input;
         float fwd = input.movementForward;
         float side = input.movementSideways;
-        var v = mc.player.movementInputToVelocity(new net.minecraft.util.math.Vec3d(side, 0.0D, fwd),
-                mc.player.getYaw(), (float) s);
+        var v = kava.client.util.MoveUtil.inputToVelocity(fwd, side, mc.player.getYaw(), s);
 
         double y = 0.0D;
         if (mc.options.jumpKey.isPressed()) {

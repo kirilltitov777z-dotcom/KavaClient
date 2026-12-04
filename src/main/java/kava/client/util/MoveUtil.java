@@ -40,8 +40,18 @@ public final class MoveUtil {
         if (fwd == 0.0F && side == 0.0F) {
             return;
         }
-        Vec3d v = mc.player.movementInputToVelocity(new Vec3d(side, 0.0D, fwd), mc.player.getYaw(), (float) speed);
+        Vec3d v = inputToVelocity(fwd, side, mc.player.getYaw(), speed);
         mc.player.setVelocity(v.x, mc.player.getVelocity().y, v.z);
+    }
+
+    /** Точная копия Entity.movementInputToVelocity (protected в 1.21.4). */
+    public static Vec3d inputToVelocity(float fwd, float side, float yaw, double speed) {
+        double rad = Math.toRadians(yaw);
+        double cos = Math.cos(rad);
+        double sin = Math.sin(rad);
+        double x = (double) side * cos - (double) fwd * sin;
+        double z = (double) side * sin + (double) fwd * cos;
+        return new Vec3d(x * speed, 0.0D, z * speed);
     }
 
     public static void setY(double y) {

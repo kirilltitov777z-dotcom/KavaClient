@@ -52,7 +52,7 @@ public class AutoEat extends Module {
             return;
         }
 
-        if (foodLevel > (int) hunger.getValue() || KillAura.getTarget() != null) {
+        if (foodLevel > hunger.getValue().intValue() || KillAura.getTarget() != null) {
             mc.options.useKey.setPressed(false);
             return;
         }
