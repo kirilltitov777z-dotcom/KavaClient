@@ -21,11 +21,14 @@ import net.minecraft.util.math.MathHelper;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Random;
 
 /**
  * KillAura — порт AttackAura (nuclear) на yarn 1.21.4.
- * Все режимы ротации сохранены: Smooth, Snap, Legit, Spooky, FunTime, BMW, LonyGrief, SpookyTime.
+ * Режимы ротации: Smooth, Snap, Legit, Spooky, FunTime, BMW, LonyGrief, SpookyTime.
+ *
+ * Поведение: пока есть цель — плавно доводим взгляд до неё и бьём.
+ * Нет цели — не трогаем взгляд вообще (мышь работает как обычно).
+ * Ротация всегда считается от ТЕКУЩЕГ yaw/pitch игрока, поэтому камера не дёргается.
  */
 public class KillAura extends Module {
     public static LivingEntity target;
@@ -38,28 +41,16 @@ public class KillAura extends Module {
 
     private final SpookyTimeState spookyState = new SpookyTimeState();
 
+    /** Профиль ротации: скорость + характер движения взгляда. Джиттер убран — он и был причиной тряски. */
     private static class RotationProfile {
         private final boolean snap;
-        private final boolean visualThirdPerson;
         private final float yawSpeedMul;
         private final float pitchSpeedMul;
-        private final float yawJitter;
-        private final float pitchJitter;
-        private final float visualYawOffset;
-        private final float visualPitchMul;
-        private final float visualBodyStep;
 
-        private RotationProfile(boolean snap, boolean visualThirdPerson, float yawSpeedMul, float pitchSpeedMul,
-                                float yawJitter, float pitchJitter, float visualYawOffset, float visualPitchMul, float visualBodyStep) {
+        private RotationProfile(boolean snap, float yawSpeedMul, float pitchSpeedMul) {
             this.snap = snap;
-            this.visualThirdPerson = visualThirdPerson;
             this.yawSpeedMul = yawSpeedMul;
             this.pitchSpeedMul = pitchSpeedMul;
-            this.yawJitter = yawJitter;
-            this.pitchJitter = pitchJitter;
-            this.visualYawOffset = visualYawOffset;
-            this.visualPitchMul = visualPitchMul;
-            this.visualBodyStep = visualBodyStep;
         }
     }
 
@@ -85,7 +76,8 @@ public class KillAura extends Module {
             new BooleanSetting("Только криты", false),
             new BooleanSetting("Водная коррекция", false),
             new BooleanSetting("Сквозь стены", false),
-            new BooleanSetting("Не бить при еде", true));
+            new BooleanSetting("Не бить при еде", true),
+            new BooleanSetting("Бить только в прицел", false));
 
     public KillAura() {
         super("KillAura", "Автоатака с ротациями", Category.COMBAT);
@@ -106,30 +98,15 @@ public class KillAura extends Module {
         }
 
         RotationProfile profile = getRotationProfile();
-
         target = findBestTarget();
 
+        // Нет цели — не трогаем взгляд. Мышь остаётся под полным контролем игрока.
         if (target == null) {
             rotateYaw = mc.player.getYaw();
             rotatePitch = mc.player.getPitch();
-
-            if (rotationMode.is("SpookyTime")) {
-                SpookyTimeRotation.RotationResult result = spookyState.calculate(
-                        System.currentTimeMillis(),
-                        rotateYaw, rotatePitch,
-                        rotateYaw, rotatePitch,
-                        lastSentYaw, lastSentPitch,
-                        0.005,
-                        this.isEnabled(),
-                        false
-                );
-                if (result != null) {
-                    rotateYaw = result.yaw;
-                    rotatePitch = result.pitch;
-                }
-            }
-
-            applyToPlayer(profile, rotateYaw, rotatePitch);
+            lastSentYaw = rotateYaw;
+            lastSentPitch = rotatePitch;
+            spookyState.reset();
             return;
         }
 
@@ -146,30 +123,29 @@ public class KillAura extends Module {
         }
     }
 
-    /** Применяем рассчитанный угол к игроку + визуальное тело. */
+    /**
+     * Применяем рассчитанный угол к игроку.
+     * Ротация считается от текущего yaw/pitch — мышь не перебивается, камера едет плавно.
+     */
     private void applyToPlayer(RotationProfile profile, float yaw, float pitch) {
         mc.player.setYaw(yaw);
         mc.player.setPitch(MathHelper.clamp(pitch, -90.0F, 90.0F));
         lastSentYaw = yaw;
         lastSentPitch = pitch;
-        applyVisualRotation(profile, yaw, pitch);
+        applyVisualRotation(yaw, pitch);
     }
 
-    private void applyVisualRotation(RotationProfile profile, float yaw, float pitch) {
-        if (!profile.visualThirdPerson) {
-            return;
-        }
+    /** Плавный поворот корпуса/головы в третьем лице — без рывков, без дёрганья bodyYaw. */
+    private void applyVisualRotation(float yaw, float pitch) {
+        float delta = MathHelper.wrapDegrees(yaw - mc.player.bodyYaw);
+        float step = Math.max(1.0F, rotationSpeed.getValue() * 0.5F);
+        float bodyYaw = mc.player.bodyYaw + MathHelper.clamp(delta, -step, step);
 
-        float visualYaw = MathHelper.wrapDegrees(yaw + profile.visualYawOffset);
-
-        float bodyDelta = MathHelper.wrapDegrees(visualYaw - mc.player.bodyYaw);
-        float bodyYaw = mc.player.bodyYaw + MathHelper.clamp(bodyDelta, -profile.visualBodyStep, profile.visualBodyStep);
-
-        mc.player.headYaw = visualYaw;
-        mc.player.prevHeadYaw = visualYaw;
+        mc.player.headYaw = yaw;
+        mc.player.prevHeadYaw = yaw;
         mc.player.bodyYaw = bodyYaw;
         mc.player.prevBodyYaw = bodyYaw;
-        // pitch головы в 1.21 — это сам player.pitch, серверный угол не трогаем
+        // pitch головы в 1.21 — это сам player.pitch
     }
 
     private LivingEntity findBestTarget() {
@@ -251,9 +227,7 @@ public class KillAura extends Module {
     }
 
     private double getFovDiff(LivingEntity targetEntity) {
-        float baseYaw = rotateYaw;
-        float basePitch = rotatePitch;
-        return CombatUtil.fovDiff(targetEntity, baseYaw, basePitch);
+        return CombatUtil.fovDiff(targetEntity, rotateYaw, rotatePitch);
     }
 
     private boolean canAttack(LivingEntity targetEntity) {
@@ -263,6 +237,16 @@ public class KillAura extends Module {
 
         if (featureSettings.get("Не бить при еде") && mc.player.isUsingItem()) {
             return false;
+        }
+
+        // «Бить только в прицел» — не лупим, пока взгляд не доведён до цели.
+        if (featureSettings.get("Бить только в прицел")) {
+            float[] rot = CombatUtil.rotationsTo(targetEntity);
+            float yawDiff = Math.abs(MathHelper.wrapDegrees(rot[0] - rotateYaw));
+            float pitchDiff = Math.abs(rot[1] - rotatePitch);
+            if (yawDiff > 6.0F || pitchDiff > 6.0F) {
+                return false;
+            }
         }
 
         if (featureSettings.get("Только криты")) {
@@ -278,9 +262,14 @@ public class KillAura extends Module {
         return mc.player.getAttackCooldownProgress(0.5F) >= 0.92F;
     }
 
+    /**
+     * Доводка угла к цели. Берём ТЕКУЩИЙ угол игрока (с учётом мыши) и делаем шаг к цели —
+     * отсюда плавность и отсутствие дёрганья.
+     */
     private void applyRotation(float targetYaw, float targetPitch, RotationProfile profile) {
-        float currentYaw = rotateYaw;
-        float currentPitch = rotatePitch;
+        // Текущий реальный угол игрока, а не наше прошлое состояние.
+        float currentYaw = mc.player.getYaw();
+        float currentPitch = mc.player.getPitch();
 
         if (rotationMode.is("SpookyTime")) {
             SpookyTimeRotation.RotationResult result = spookyState.calculate(
@@ -290,11 +279,11 @@ public class KillAura extends Module {
                     lastSentYaw, lastSentPitch,
                     0.005,
                     this.isEnabled(),
-                    target != null
+                    true
             );
             if (result != null) {
                 rotateYaw = result.yaw;
-                rotatePitch = result.pitch;
+                rotatePitch = MathHelper.clamp(result.pitch, -90.0F, 90.0F);
             } else {
                 rotateYaw = currentYaw;
                 rotatePitch = currentPitch;
@@ -309,43 +298,36 @@ public class KillAura extends Module {
         }
 
         float speed = rotationSpeed.getValue();
-        float profileYawSpeed = speed * profile.yawSpeedMul;
-        float profilePitchSpeed = speed * profile.pitchSpeedMul;
+        float yawStep = speed * profile.yawSpeedMul;
+        float pitchStep = speed * profile.pitchSpeedMul;
 
-        float ticks = mc.player.age;
-        float modeYawJitter = (float) Math.sin(ticks * 0.37F) * profile.yawJitter;
-        float modePitchJitter = (float) Math.cos(ticks * 0.41F) * profile.pitchJitter;
-
-        float yaw = smoothRotation(currentYaw, targetYaw + modeYawJitter, profileYawSpeed);
-        float pitch = smoothRotation(currentPitch, targetPitch + modePitchJitter, profilePitchSpeed);
-
-        rotateYaw = yaw;
-        rotatePitch = MathHelper.clamp(pitch, -90.0F, 90.0F);
+        rotateYaw = smoothRotation(currentYaw, targetYaw, yawStep);
+        rotatePitch = MathHelper.clamp(smoothRotation(currentPitch, targetPitch, pitchStep), -90.0F, 90.0F);
     }
 
     private RotationProfile getRotationProfile() {
         if (rotationMode.is("Snap")) {
-            return new RotationProfile(true, true, 1.0F, 1.0F, 0.0F, 0.0F, 0.0F, 1.0F, 180.0F);
+            return new RotationProfile(true, 1.0F, 1.0F);
         }
         if (rotationMode.is("Legit")) {
-            return new RotationProfile(false, true, 0.43F, 0.38F, 0.45F, 0.22F, 0.0F, 0.98F, 20.0F);
+            return new RotationProfile(false, 0.43F, 0.38F);
         }
         if (rotationMode.is("Spooky")) {
-            return new RotationProfile(false, true, 1.35F, 1.28F, 1.35F, 0.70F, 1.6F, 1.05F, 38.0F);
+            return new RotationProfile(false, 1.35F, 1.28F);
         }
         if (rotationMode.is("FunTime")) {
-            return new RotationProfile(false, true, 0.82F, 0.76F, 0.90F, 0.40F, 0.8F, 1.0F, 30.0F);
+            return new RotationProfile(false, 0.82F, 0.76F);
         }
         if (rotationMode.is("BMW")) {
-            return new RotationProfile(false, true, 1.24F, 0.94F, 0.72F, 0.28F, -0.6F, 0.94F, 26.0F);
+            return new RotationProfile(false, 1.24F, 0.94F);
         }
         if (rotationMode.is("LonyGrief")) {
-            return new RotationProfile(false, true, 1.08F, 1.04F, 0.35F, 0.15F, 0.3F, 1.0F, 34.0F);
+            return new RotationProfile(false, 1.08F, 1.04F);
         }
         if (rotationMode.is("SpookyTime")) {
-            return new RotationProfile(false, true, 1.0F, 1.0F, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F);
+            return new RotationProfile(false, 1.0F, 1.0F);
         }
-        return new RotationProfile(false, true, 1.0F, 1.0F, 0.20F, 0.08F, 0.0F, 1.0F, 24.0F);
+        return new RotationProfile(false, 1.0F, 1.0F);
     }
 
     private float smoothRotation(float current, float targetValue, float maxStep) {
@@ -358,8 +340,8 @@ public class KillAura extends Module {
         if (mc.player != null) {
             rotateYaw = mc.player.getYaw();
             rotatePitch = mc.player.getPitch();
-            lastSentYaw = mc.player.getYaw();
-            lastSentPitch = mc.player.getPitch();
+            lastSentYaw = rotateYaw;
+            lastSentPitch = rotatePitch;
         }
         spookyState.reset();
     }
@@ -373,9 +355,8 @@ public class KillAura extends Module {
         }
     }
 
-    // ================== ВНУТРЕННИЙ КЛАСС ДЛЯ SPOOKY TIME ==================
+    // ================== SPOOKY TIME ==================
     private static class SpookyTimeState {
-        private static final Random RANDOM = new Random();
         private static final long HOLD_LAST_ROTATION_MS = 20L;
         private static final long RETURN_DURATION_MS = 70L;
 
@@ -411,7 +392,6 @@ public class KillAura extends Module {
                 boolean moduleEnabled,
                 boolean hasTarget
         ) {
-            // Защита от NaN
             currentYaw = validateAngle(currentYaw);
             currentPitch = validateAngle(currentPitch);
             targetYaw = validateAngle(targetYaw);
@@ -489,8 +469,9 @@ public class KillAura extends Module {
             float baseYaw = lerp(0.85f, currentYaw, currentYaw + clamp(yawDelta, -maxYawStep, maxYawStep));
             float basePitch = lerp(0.85f, currentPitch, currentPitch + clamp(pitchDelta, -maxPitchStep, maxPitchStep));
 
-            float yawNoise = (float) (randomFloat(1.0f, 2.0f) * Math.sin(currentTimeMs / 160.0));
-            float pitchNoise = (float) (randomFloat(0.2f, 0.8f) * Math.cos(currentTimeMs / 160.0));
+            // Шум SpookyTime — маленький и детерминированный (по времени), без Random-скачков.
+            float yawNoise = (float) (0.6 * Math.sin(currentTimeMs / 160.0));
+            float pitchNoise = (float) (0.3 * Math.cos(currentTimeMs / 160.0));
 
             float finalYaw = baseYaw + yawNoise;
             float finalPitch = clamp(basePitch + pitchNoise, -89.0f, 90.0f);
@@ -548,17 +529,13 @@ public class KillAura extends Module {
             return wrappedAngle;
         }
 
-        private float randomFloat(float minValue, float maxValue) {
-            return minValue + RANDOM.nextFloat() * (maxValue - minValue);
-        }
-
         private float validateAngle(float angle) {
             if (Float.isNaN(angle) || Float.isInfinite(angle)) return 0.0f;
             return angle;
         }
     }
 
-    // ================== ВСПОМОГАТЕЛЬНЫЙ КЛАСС РЕЗУЛЬТАТА ==================
+    // ================== РЕЗУЛЬТАТ РОТАЦИИ ==================
     public static final class SpookyTimeRotation {
         public static final class RotationResult {
             public final float yaw;

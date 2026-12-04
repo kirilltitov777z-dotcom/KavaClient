@@ -19,6 +19,10 @@ import java.util.List;
 
 /**
  * AimBot — плавно доводит взгляд до цели в пределах FOV.
+ *
+ * Ротация считается от ТЕКУЩЕГО yaw/pitch игрока (мышь не перебивается),
+ * поэтому нет дёрганья. Если включён KillAura с целью — AimBot уступает ему,
+ * иначе два модуля дерутся за один угол и трясут камеру.
  */
 public class AimBot extends Module {
 
@@ -27,7 +31,7 @@ public class AimBot extends Module {
     private final SliderSetting speed = new SliderSetting("Скорость", 8.0F, 1.0F, 60.0F, 1.0F);
     private final ModeSetting mode = new ModeSetting("Режим", "Плавный", "Плавный", "Мгновенный");
     private final BooleanSetting playersOnly = new BooleanSetting("Только игроки", true);
-    private final BooleanSetting onlyWhenAttacking = new BooleanSetting("Только при атаке", true);
+    private final BooleanSetting onlyWhenAttacking = new BooleanSetting("Только при атаке", false);
     private final BooleanSetting skipFriends = new BooleanSetting("Не трогать друзей", true);
 
     public AimBot() {
@@ -43,6 +47,12 @@ public class AimBot extends Module {
         if (mc.currentScreen != null) {
             return;
         }
+
+        // KillAura уже крутит ротацию под своей целью — не деремся за угол.
+        if (ModuleManagerCompat.killAuraOwnsRotation()) {
+            return;
+        }
+
         if (onlyWhenAttacking.getValue() && !mc.options.attackKey.isPressed()) {
             return;
         }
@@ -56,18 +66,32 @@ public class AimBot extends Module {
         float targetYaw = rot[0];
         float targetPitch = MathHelper.clamp(rot[1], -90.0F, 90.0F);
 
-        if (mode.is("Мгновенный")) {
-            mc.player.setYaw(targetYaw);
-            mc.player.setPitch(targetPitch);
-            return;
-        }
+        // Текущий реальный угол игрока — с учётом мыши.
+        float currentYaw = mc.player.getYaw();
+        float currentPitch = mc.player.getPitch();
 
-        float step = speed.getValue();
-        float newYaw = CombatUtil.smooth(mc.player.getYaw(), targetYaw, step);
-        float newPitch = CombatUtil.smooth(mc.player.getPitch(), targetPitch, step);
+        float newYaw;
+        float newPitch;
+        if (mode.is("Мгновенный")) {
+            newYaw = targetYaw;
+            newPitch = targetPitch;
+        } else {
+            float step = speed.getValue();
+            newYaw = CombatUtil.smooth(currentYaw, targetYaw, step);
+            newPitch = CombatUtil.smooth(currentPitch, targetPitch, step);
+        }
 
         mc.player.setYaw(newYaw);
         mc.player.setPitch(MathHelper.clamp(newPitch, -90.0F, 90.0F));
+
+        // Плавный поворот корпуса в третьем лице — без рывков.
+        float bodyDelta = MathHelper.wrapDegrees(newYaw - mc.player.bodyYaw);
+        float bodyStep = Math.max(1.0F, speed.getValue() * 0.5F);
+        float bodyYaw = mc.player.bodyYaw + MathHelper.clamp(bodyDelta, -bodyStep, bodyStep);
+        mc.player.headYaw = newYaw;
+        mc.player.prevHeadYaw = newYaw;
+        mc.player.bodyYaw = bodyYaw;
+        mc.player.prevBodyYaw = bodyYaw;
     }
 
     private LivingEntity findBestTarget() {
@@ -117,5 +141,13 @@ public class AimBot extends Module {
                 CombatUtil.fovDiff(b, currentYaw, currentPitch)
         ));
         return candidates.get(0);
+    }
+
+    /** Маленький мостик, чтобы не тянуть import KillAura сюда напрямую. */
+    private static final class ModuleManagerCompat {
+        private static boolean killAuraOwnsRotation() {
+            kava.client.module.Module aura = kava.client.module.ModuleManager.get("KillAura");
+            return aura != null && aura.isEnabled() && kava.client.module.impl.combat.KillAura.getTarget() != null;
+        }
     }
 }
