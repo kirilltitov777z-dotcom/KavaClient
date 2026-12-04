@@ -1,7 +1,9 @@
 package kava.client.module;
 
 import kava.client.module.setting.Setting;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -70,6 +72,14 @@ public abstract class Module {
     }
 
     public void onTick() {
+    }
+
+    /** Рендер в мире (ESP, трейсеры, наметки). Вызывается при включённом модуле. */
+    public void onWorldRender(WorldRenderContext context) {
+    }
+
+    /** Рендер на экране (радар, инфо-панели). Вызывается при включённом модуле. */
+    public void onHudRender(DrawContext ctx, int mouseX, int mouseY) {
     }
 
     public final int getKey() {

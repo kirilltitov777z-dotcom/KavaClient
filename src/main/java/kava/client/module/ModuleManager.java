@@ -69,4 +69,32 @@ public final class ModuleManager {
             }
         }
     }
+
+    public static void onWorldRender(net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext context) {
+        for (Module module : MODULES) {
+            if (module.isEnabled()) {
+                try {
+                    module.onWorldRender(context);
+                } catch (Throwable t) {
+                    module.disable();
+                    System.err.println("[KavaClient] " + module.getName() + " render crash:");
+                    t.printStackTrace();
+                }
+            }
+        }
+    }
+
+    public static void onHudRender(net.minecraft.client.gui.DrawContext ctx, int mouseX, int mouseY) {
+        for (Module module : MODULES) {
+            if (module.isEnabled()) {
+                try {
+                    module.onHudRender(ctx, mouseX, mouseY);
+                } catch (Throwable t) {
+                    module.disable();
+                    System.err.println("[KavaClient] " + module.getName() + " hud crash:");
+                    t.printStackTrace();
+                }
+            }
+        }
+    }
 }

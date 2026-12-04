@@ -98,6 +98,9 @@ public class HudRenderer implements net.fabricmc.fabric.api.client.rendering.v1.
 
             ctx.drawTextWithShadow(fr, info, x, barY, TEXT);
         }
+
+        // модули со своим HUD (радар, инфо-панели, прицел и т.п.)
+        kava.client.module.ModuleManager.onHudRender(ctx, -1, -1);
     }
 
     private int accentFor(int index) {

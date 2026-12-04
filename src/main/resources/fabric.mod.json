@@ -4,11 +4,12 @@
   "version": "${version}",
   "name": "KavaClient",
   "description": "KavaClient - Fabric 1.21.4 cheat client: KillAura with SpookyTime bypass, TriggerBot, AimBot, Optimizer, dropdown GUI.",
+  "icon": "assets/kavaclient/icon.png",
   "authors": [
     "KavaClient"
   ],
   "contact": {
-    "sources": "https://github.com/RivalCoderMog/KavaClient"
+    "sources": "https://github.com/kirilltitov777z-dotcom/KavaClient"
   },
   "license": "MIT",
   "environment": "client",

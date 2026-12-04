@@ -2,7 +2,9 @@
   "required": true,
   "package": "kava.client.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": [],
+  "client": [
+    "HurtCamMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
