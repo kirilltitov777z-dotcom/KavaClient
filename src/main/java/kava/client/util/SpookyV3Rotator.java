@@ -128,18 +128,18 @@ public final class SpookyV3Rotator {
                     rnd.nextDouble(-0.22D, 0.22D)
             );
         }
-        drift = drift.add(driftGoal.subtract(drift).scale(0.06));
+        drift = drift.add(driftGoal.subtract(drift).multiply(0.06));
 
         Vec3d aimPos = targetEyePos.add(drift);
 
-        if (delayedVel.lengthSqr() > 1.0E-6) {
+        if (delayedVel.lengthSquared() > 1.0E-6) {
             double dist = player.getEyePos().distanceTo(target.getBoundingBox().getCenter());
             double leadScale = Math.min(1.0D, Math.max(0.0D, dist / 3.0D));
-            Vec3d leadTarget = delayedVel.scale(leadScale * leadFactor);
-            leadSm = leadSm.add(leadTarget.subtract(leadSm).scale(0.5));
+            Vec3d leadTarget = delayedVel.multiply(leadScale * leadFactor);
+            leadSm = leadSm.add(leadTarget.subtract(leadSm).multiply(0.5));
             aimPos = aimPos.add(leadSm);
         } else {
-            leadSm = leadSm.scale(0.5);
+            leadSm = leadSm.multiply(0.5);
         }
 
         Vec3d delta = aimPos.subtract(player.getEyePos());
