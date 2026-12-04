@@ -43,7 +43,7 @@ public class AntiVoid extends Module {
 
         // под ногами пустота — откат на последнюю землю
         Vec3d safe = lastSafe != null ? lastSafe : new Vec3d(
-                mc.player.getX(), mc.world.getTopY() + 2.0D, mc.player.getZ());
+                mc.player.getX(), mc.player.getY(), mc.player.getZ());
         mc.player.setVelocity(0.0D, 0.0D, 0.0D);
         mc.player.networkHandler.sendPacket(new net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket.PositionAndOnGround(
                 safe.x, safe.y, safe.z, true, mc.player.horizontalCollision));

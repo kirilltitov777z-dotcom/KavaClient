@@ -31,11 +31,10 @@ public class FastBow extends Module {
         if (!mc.player.isUsingItem()) {
             return;
         }
-        // Кулдаун использования тикается в MinecraftClient.itemUseCooldown —
-        // держим его на нуле, пока тянется лук.
-        int step = (int) Math.max(1, speed.getValue());
-        for (int i = 0; i < step; i++) {
-            mc.itemUseCooldown = 0;
+        // Натяжение дотянулось — снимаем с тяги, лук выпускает стрелу.
+        int need = Math.max(1, speed.getValue().intValue());
+        if (mc.player.getItemUseTime() >= need) {
+            mc.interactionManager.stopUsingItem(mc.player);
         }
     }
 }

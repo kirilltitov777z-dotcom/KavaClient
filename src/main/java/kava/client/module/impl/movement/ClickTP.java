@@ -49,7 +49,7 @@ public class ClickTP extends Module {
             return;
         }
 
-        Vec3d target = blockHit.getPos().add(blockHit.getSide().getVector().multiply(0.6D));
+        Vec3d target = blockHit.getPos().add(Vec3d.of(blockHit.getSide().getVector()).multiply(0.6D));
         target = new Vec3d(target.x, target.y + 0.1D, target.z);
 
         mc.player.networkHandler.sendPacket(

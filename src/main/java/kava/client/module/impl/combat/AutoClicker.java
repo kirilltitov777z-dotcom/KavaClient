@@ -45,12 +45,10 @@ public class AutoClicker extends Module {
             return;
         }
 
-        mc.options.attackKey.setPressed(true);
-        if (mc.currentScreen == null && mc.crosshairTarget != null) {
-            // клик обрабатывается стандартным пайплайном атаки
-            mc.doAttack();
+        if (mc.currentScreen == null && mc.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult entityHit) {
+            mc.interactionManager.attackEntity(mc.player, entityHit.getEntity());
+            mc.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
         }
-        mc.options.attackKey.setPressed(false);
 
         lastClick = now;
         double lo = Math.min(minCps.getValue(), maxCps.getValue());

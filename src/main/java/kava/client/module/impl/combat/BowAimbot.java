@@ -102,7 +102,7 @@ public class BowAimbot extends Module {
             if (len2 < 1.0E-6D) {
                 return point.distanceTo(from);
             }
-            double t = net.minecraft.util.math.Vec3d.dot(point.subtract(from), dir) / len2;
+            double t = point.subtract(from).dotProduct(dir) / len2;
             t = MathHelper.clamp((float) t, 0.0F, 1.0F);
             net.minecraft.util.math.Vec3d closest = from.add(dir.multiply(t));
             return point.distanceTo(closest);

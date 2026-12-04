@@ -46,7 +46,7 @@ public class AutoSword extends Module {
             return;
         }
         // Режим "всегда в руке": держим оружие наготове, пока враги рядом
-        if (mc.player.getMainHandStack().getItem() instanceof net.minecraft.item.ToolItem) {
+        if (mc.player.getMainHandStack().getItem() instanceof net.minecraft.item.MiningToolItem) {
             return;
         }
         if (!kava.client.util.MoveUtil.moving() && KillAura.getTarget() == null) {
