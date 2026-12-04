@@ -58,7 +58,9 @@ public class ModuleComponent {
         }
 
         int color = module.isEnabled() ? DropDownGui.ACCENT_SOFT : DropDownGui.TEXT;
-        ctx.drawTextWithShadow(mc.textRenderer, module.getName(), x + 6, top + 3, color);
+        ctx.drawTextWithShadow(mc.textRenderer,
+                net.minecraft.text.Text.literal(module.getName()).setStyle(net.minecraft.text.Style.EMPTY.withBold(true)),
+                x + 8, top + 2, color);
 
         if (module.getKey() > 0) {
             String keyName = keyName(module.getKey());

@@ -7,24 +7,34 @@ import kava.client.module.ModuleManager;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
+import net.minecraft.text.Style;
+import net.minecraft.util.Formatting;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Dropdown-GUI: колонки по категориям, шапки тащатся, ЛКМ — вкл/выкл, ПКМ — настройки.
+ * Меню KavaClient: тёмная тема, лого чита, табы по категориям, один центрированный список.
+ * ЛКМ — вкл/выкл · ПКМ — настройки · колесо — скролл.
  */
 public class DropDownGui extends Screen {
     public static final int ACCENT = 0xFF8B5CF6;
-    public static final int ACCENT_SOFT = 0xFFB794F6;
-    public static final int PANEL_BG = 0xE6161622;
-    public static final int HEADER_BG = 0xF023233A;
-    public static final int HEADER_COLLAPSED = 0xF01A1A2B;
-    public static final int ROW_HOVER = 0x33FFFFFF;
-    public static final int TEXT = 0xFFE6E6F2;
-    public static final int TEXT_DIM = 0xFF9C9CB8;
+    public static final int ACCENT_SOFT = 0xFFC4B5FD;
+    public static final int PANEL_BG = 0xEF12121F;
+    public static final int HEADER_BG = 0xF01B1B2E;
+    public static final int HEADER_COLLAPSED = 0xF0161625;
+    public static final int ROW_HOVER = 0x2FFFFFFF;
+    public static final int TEXT = 0xFFF2F2FA;
+    public static final int TEXT_DIM = 0xFF9CA0BC;
 
+    private static final int HEADER_H = 44;
+    private static final int TAB_Y = 52;
+    private static final int TAB_H = 18;
+    private static final int TAB_W = 104;
+    private static final int TAB_GAP = 4;
+
+    private Category activeCategory = Category.COMBAT;
     private final List<Panel> panels = new ArrayList<>();
 
     public DropDownGui() {
@@ -33,35 +43,85 @@ public class DropDownGui extends Screen {
 
     @Override
     protected void init() {
+        rebuildPanel();
+    }
+
+    private void rebuildPanel() {
         panels.clear();
-        int x = 8;
-        for (Category category : Category.values()) {
-            List<Module> modules = ModuleManager.getByCategory(category);
-            if (modules.isEmpty()) {
-                continue;
-            }
-            panels.add(new Panel(this, category.getDisplayName(), modules, x, 8));
-            x += Panel.WIDTH + 6;
+        List<Module> modules = ModuleManager.getByCategory(activeCategory);
+        int x = (width - Panel.WIDTH) / 2;
+        int y = TAB_Y + TAB_H + 10;
+        panels.add(new Panel(this, activeCategory.getDisplayName(), modules, x, y));
+    }
+
+    private void switchCategory(Category category) {
+        if (category == activeCategory) {
+            return;
         }
+        activeCategory = category;
+        rebuildPanel();
+    }
+
+    private int tabStartX() {
+        int total = Category.values().length * TAB_W + (Category.values().length - 1) * TAB_GAP;
+        return (width - total) / 2;
     }
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        ctx.fill(0, 0, width, height, 0x8C000000);
+        // тёмная тема — весь экран
+        ctx.fill(0, 0, width, height, 0xF5090A12);
+        ctx.fill(0, 0, width, HEADER_H, 0xF010111D);
+        ctx.fill(0, HEADER_H - 1, width, HEADER_H, ACCENT);
+
+        // лого чита
+        ctx.fill(14, 11, 32, 29, ACCENT);
+        ctx.drawTextWithShadow(textRenderer, "K", 19, 15, 0xFFFFFFFF);
+        ctx.drawText(textRenderer,
+                Text.literal("KAVA").setStyle(Style.EMPTY.withBold(true).withColor(Formatting.LIGHT_PURPLE)),
+                38, 10, 0, false);
+        ctx.drawText(textRenderer,
+                Text.literal("CLIENT").setStyle(Style.EMPTY.withBold(true).withColor(Formatting.WHITE)),
+                38 + textRenderer.getWidth("KAVA") + 4, 10, 0, false);
+
+        String ver = "v" + KavaClient.VERSION + "  ·  MC 1.21.4";
+        ctx.drawTextWithShadow(textRenderer, ver, width - textRenderer.getWidth(ver) - 12, 13, TEXT_DIM);
+
+        // табы
+        int x = tabStartX();
+        for (Category category : Category.values()) {
+            boolean active = category == activeCategory;
+            ctx.fill(x, TAB_Y, x + TAB_W, TAB_Y + TAB_H, active ? 0xF0252440 : 0xCC161725);
+            if (active) {
+                ctx.fill(x, TAB_Y + TAB_H - 2, x + TAB_W, TAB_Y + TAB_H, ACCENT);
+            }
+            String label = category.getDisplayName();
+            int tw = textRenderer.getWidth(label);
+            ctx.drawTextWithShadow(textRenderer, label, x + (TAB_W - tw) / 2, TAB_Y + 4,
+                    active ? ACCENT_SOFT : TEXT_DIM);
+            x += TAB_W + TAB_GAP;
+        }
 
         for (Panel panel : panels) {
             panel.render(ctx, mouseX, mouseY);
         }
 
-        String hint = "ЛКМ — вкл/выкл · ПКМ — настройки · шапку можно тащить · колесо — скролл";
-        ctx.drawTextWithShadow(textRenderer, hint, 8, height - 12, TEXT_DIM);
-
-        String title = KavaClient.NAME + " " + KavaClient.VERSION;
-        ctx.drawTextWithShadow(textRenderer, title, width - textRenderer.getWidth(title) - 8, height - 12, ACCENT_SOFT);
+        String hint = "ЛКМ — вкл/выкл   ·   ПКМ — настройки   ·   колесо — скролл   ·   RShift — закрыть";
+        ctx.drawTextWithShadow(textRenderer, hint, (width - textRenderer.getWidth(hint)) / 2, height - 14, TEXT_DIM);
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (mouseY >= TAB_Y && mouseY <= TAB_Y + TAB_H) {
+            int x = tabStartX();
+            for (Category category : Category.values()) {
+                if (mouseX >= x && mouseX <= x + TAB_W) {
+                    switchCategory(category);
+                    return true;
+                }
+                x += TAB_W + TAB_GAP;
+            }
+        }
         for (int i = panels.size() - 1; i >= 0; i--) {
             if (panels.get(i).mouseClicked(mouseX, mouseY, button)) {
                 return true;
@@ -107,7 +167,7 @@ public class DropDownGui extends Screen {
                 return true;
             }
         }
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) {
             close();
             return true;
         }

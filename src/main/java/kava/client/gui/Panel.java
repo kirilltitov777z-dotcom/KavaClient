@@ -11,9 +11,9 @@ import java.util.List;
  * Панель одной категории: шапка + строки модулей (с настройками).
  */
 public class Panel {
-    public static final int WIDTH = 116;
-    public static final int HEADER_H = 14;
-    public static final int ROW_H = 12;
+    public static final int WIDTH = 300;
+    public static final int HEADER_H = 18;
+    public static final int ROW_H = 14;
 
     private static final MinecraftClient mc = MinecraftClient.getInstance();
 
@@ -64,7 +64,7 @@ public class Panel {
         if (!expanded) {
             return 0;
         }
-        int max = mc.getWindow().getScaledHeight() - y - HEADER_H - 16;
+        int max = mc.getWindow().getScaledHeight() - y - HEADER_H - 24;
         return Math.max(0, Math.min(contentHeight(), max));
     }
 
