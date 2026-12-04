@@ -21,7 +21,7 @@ import net.minecraft.item.AxeItem;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.scoreboard.Team;
+import net.minecraft.scoreboard.Team;
 
 import java.util.ArrayList;
 import java.util.Comparator;
